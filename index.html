@@ -1,0 +1,307 @@
+import React, { useState } from 'react';
+import { Download, CheckCircle, XCircle, User, Award, ArrowRight, RefreshCw, Table } from 'lucide-react';
+
+/**
+ * Digestive System Quiz Application
+ * * Features:
+ * - Student name entry
+ * - 10 Multiple choice questions
+ * - Instant feedback with explanations
+ * - Score calculation
+ * - CSV export for Excel (Hebrew support)
+ */
+
+const App = () => {
+  const [step, setStep] = useState('welcome'); // welcome, quiz, summary
+  const [studentName, setStudentName] = useState('');
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [score, setScore] = useState(0);
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [selectedOption, setSelectedOption] = useState(null);
+
+  const questions = [
+    {
+      question: "היכן מתחיל תהליך העיכול של המזון?",
+      options: ["בקיבה", "בפה", "בוושט", "במעי הדק"],
+      correct: 1,
+      explanation: "תהליך העיכול מתחיל בפה באמצעות פירוק מכני (שיניים) וכימי (אנזימים ברוק)."
+    },
+    {
+      question: "מהו תפקידו העיקרי של המעי הגס?",
+      options: ["פירוק חלבונים", "ספיגת מים ומלחים", "ספיגת חומרי מזון לדם", "ייצור מיצי מרה"],
+      correct: 1,
+      explanation: "המעי הגס אחראי בעיקר על ספיגת מים מהשאריות שלא עוכלו והפיכתן לצואה."
+    },
+    {
+      question: "איזה איבר מייצר את מיץ המרה?",
+      options: ["הכבד", "כיס המרה", "הלבלב", "הקיבה"],
+      correct: 0,
+      explanation: "הכבד הוא זה שמייצר את המרה, בעוד כיס המרה רק אוגר אותה."
+    },
+    {
+      question: "מהי ה'פריסטלטיקה' (תנועה גלית)?",
+      options: ["תהליך פירוק הסוכרים", "סוג של אנזים ברוק", "תנועת התכווצות שרירי הצינור המעכל", "ספיגת השומנים במעי"],
+      correct: 2,
+      explanation: "פריסטלטיקה היא תנועת שרירים גלית הדוחפת את המזון לאורך מערכת העיכול."
+    },
+    {
+      question: "היכן מתבצעת רוב ספיגת חומרי המזון לזרם הדם?",
+      options: ["במעי הגס", "בקיבה", "בפה", "במעי הדק"],
+      correct: 3,
+      explanation: "המעי הדק הוא האתר המרכזי שבו חומרי המזון המפורקים עוברים לדם דרך הסיסים."
+    },
+    {
+      question: "מה תפקיד החומצה בקיבה?",
+      options: ["פירוק שומנים", "הגנה מפני חיידקים ועזרה בפירוק חלבונים", "ספיגת ויטמינים", "שימון המזון"],
+      correct: 1,
+      explanation: "החומצה קוטלת חיידקים ומספקת סביבה חומצית הנחוצה לאנזימים המפרקים חלבונים."
+    },
+    {
+      question: "איזה איבר מחבר בין הפה לקיבה?",
+      options: ["הקנה", "הוושט", "התריסריון", "הסרעפת"],
+      correct: 1,
+      explanation: "הוושט הוא צינור שרירי המוביל את המזון מהלוע אל הקיבה."
+    },
+    {
+      question: "איזה רכיב תזונה מתחיל להתעכל כבר בפה בעזרת האנזים עמילאז?",
+      options: ["חלבונים", "שומנים", "פחמימות (עמילן)", "ויטמינים"],
+      correct: 2,
+      explanation: "העמילאז שברוק מפרק עמילן (פחמימה מורכבת) לסוכרים פשוטים יותר."
+    },
+    {
+      question: "מהו התריסריון?",
+      options: ["החלק האחרון של המעי הגס", "החלק הראשון של המעי הדק", "שסתום בפתח הקיבה", "בלוטה המפרישה רוק"],
+      correct: 1,
+      explanation: "התריסריון הוא החלק הראשוני של המעי הדק, אליו נשפכים מיצי הלבלב והמרה."
+    },
+    {
+      question: "מה תפקיד הלבלב במערכת העיכול?",
+      options: ["ספיגת מים", "אחסון צואה", "הפרשת אנזימי עיכול ונטרול חומציות", "טחינת המזון"],
+      correct: 2,
+      explanation: "הלבלב מפריש מיצים המכילים אנזימים מפרקים וחומרים המנטרלים את חומציות המזון המגיע מהקיבה."
+    }
+  ];
+
+  const handleStartQuiz = () => {
+    if (studentName.trim().length < 2) {
+      alert("אנא הזן שם מלא");
+      return;
+    }
+    setStep('quiz');
+  };
+
+  const handleOptionSelect = (index) => {
+    if (showExplanation) return;
+    setSelectedOption(index);
+    setShowExplanation(true);
+    
+    const isCorrect = index === questions[currentQuestionIndex].correct;
+    if (isCorrect) setScore(prev => prev + 10);
+    
+    setAnswers([...answers, {
+      questionId: currentQuestionIndex + 1,
+      selected: questions[currentQuestionIndex].options[index],
+      isCorrect: isCorrect
+    }]);
+  };
+
+  const handleNextQuestion = () => {
+    setShowExplanation(false);
+    setSelectedOption(null);
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(prev => prev + 1);
+    } else {
+      setStep('summary');
+    }
+  };
+
+  const exportToExcel = () => {
+    const date = new Date().toLocaleDateString('he-IL');
+    // Header for CSV
+    let csvContent = "שם,תאריך,";
+    questions.forEach((_, i) => csvContent += `שאלה ${i + 1},`);
+    csvContent += "ציון\n";
+
+    // Data Row construction
+    csvContent += `${studentName},${date},`;
+    answers.forEach(ans => {
+      // Escape quotes for CSV safety
+      csvContent += `"${ans.selected.replace(/"/g, '""')}",`;
+    });
+    csvContent += `${score}\n`;
+
+    // Download trigger with UTF-8 BOM for Hebrew Excel support
+    const blob = new Blob(["\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `quiz_results_${studentName.replace(/\s+/g, '_')}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans" dir="rtl">
+      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        
+        {/* Header Section */}
+        <div className="bg-blue-600 p-6 text-white text-center">
+          <h1 className="text-2xl font-bold">מבחן אינטראקטיבי: מערכת העיכול</h1>
+          <p className="opacity-90">בדקו את הידע שלכם על המסע המופלא של המזון</p>
+        </div>
+
+        <div className="p-8">
+          {/* Step 1: Welcome & Name Input */}
+          {step === 'welcome' && (
+            <div className="space-y-6 text-center">
+              <div className="flex justify-center">
+                <div className="bg-blue-100 p-4 rounded-full text-blue-600">
+                  <User size={48} />
+                </div>
+              </div>
+              <h2 className="text-xl font-semibold">ברוכים הבאים!</h2>
+              <div className="space-y-2 text-right">
+                <label className="block text-sm font-medium text-gray-700">שם התלמיד:</label>
+                <input 
+                  type="text" 
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                  placeholder="הכנס את שמך כאן..."
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition"
+                />
+              </div>
+              <button 
+                onClick={handleStartQuiz}
+                className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition transform hover:scale-[1.02]"
+              >
+                התחל במבחן
+              </button>
+            </div>
+          )}
+
+          {/* Step 2: Quiz Engine */}
+          {step === 'quiz' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center text-sm font-medium text-gray-500">
+                <span>שאלה {currentQuestionIndex + 1} מתוך {questions.length}</span>
+                <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full">ציון נוכחי: {score}</span>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-blue-500 transition-all duration-500"
+                  style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
+                ></div>
+              </div>
+
+              <h3 className="text-xl font-bold text-gray-800 leading-tight">
+                {questions[currentQuestionIndex].question}
+              </h3>
+
+              <div className="grid gap-3">
+                {questions[currentQuestionIndex].options.map((option, idx) => {
+                  let bgColor = "bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50";
+                  if (showExplanation) {
+                    if (idx === questions[currentQuestionIndex].correct) bgColor = "bg-green-100 border-green-500";
+                    else if (idx === selectedOption) bgColor = "bg-red-100 border-red-500";
+                    else bgColor = "bg-gray-50 border-gray-200 opacity-50";
+                  }
+
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => handleOptionSelect(idx)}
+                      disabled={showExplanation}
+                      className={`text-right p-4 border-2 rounded-xl transition flex items-center justify-between ${bgColor}`}
+                    >
+                      <span>{option}</span>
+                      {showExplanation && idx === questions[currentQuestionIndex].correct && <CheckCircle className="text-green-600" size={20} />}
+                      {showExplanation && idx === selectedOption && idx !== questions[currentQuestionIndex].correct && <XCircle className="text-red-600" size={20} />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Explanation Panel */}
+              {showExplanation && (
+                <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg animate-fade-in">
+                  <p className="text-blue-800 text-sm">
+                    <span className="font-bold">הסבר: </span>
+                    {questions[currentQuestionIndex].explanation}
+                  </p>
+                  <button 
+                    onClick={handleNextQuestion}
+                    className="mt-4 w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition"
+                  >
+                    לשאלה הבאה <ArrowRight size={18} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Step 3: Results Summary */}
+          {step === 'summary' && (
+            <div className="text-center space-y-8 py-4">
+              <div className="relative inline-block">
+                <Award size={80} className="text-yellow-500 mx-auto" />
+                <div className="absolute -bottom-2 -right-2 bg-blue-600 text-white rounded-full p-2">
+                  <CheckCircle size={24} />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold text-gray-800">כל הכבוד, {studentName}!</h2>
+                <p className="text-gray-600">סיימת את המבחן בהצלחה.</p>
+              </div>
+
+              <div className="bg-slate-50 rounded-2xl p-8 border border-slate-200">
+                <p className="text-gray-500 text-sm uppercase tracking-wide">הציון שלך</p>
+                <div className="text-6xl font-black text-blue-600 mt-2">{score}</div>
+                <p className="text-gray-400 mt-1">מתוך 100</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button 
+                  onClick={exportToExcel}
+                  className="flex items-center justify-center gap-2 bg-green-600 text-white py-4 rounded-xl font-bold hover:bg-green-700 transition shadow-lg"
+                >
+                  <Download size={20} />
+                  ייצוא נתונים לאקסל
+                </button>
+                <button 
+                  onClick={() => window.location.reload()}
+                  className="flex items-center justify-center gap-2 bg-gray-100 text-gray-700 py-4 rounded-xl font-bold hover:bg-gray-200 transition"
+                >
+                  <RefreshCw size={20} />
+                  מבחן חדש
+                </button>
+              </div>
+
+              <div className="text-right bg-blue-50 p-4 rounded-lg">
+                <div className="flex items-center gap-2 mb-2 text-blue-800 font-bold border-b border-blue-200 pb-2">
+                  <Table size={18} />
+                  <span>תצוגת נתונים לקובץ:</span>
+                </div>
+                <div className="text-xs text-blue-700 overflow-x-auto whitespace-nowrap">
+                  שם: {studentName} | תאריך: {new Date().toLocaleDateString('he-IL')} | ציון: {score}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      
+      {/* Footer Meta */}
+      <footer className="text-center text-gray-400 text-xs mt-8">
+        Interactive Digestive System Quiz | Hebrew Educational Content
+      </footer>
+    </div>
+  );
+};
+
+export default App;
